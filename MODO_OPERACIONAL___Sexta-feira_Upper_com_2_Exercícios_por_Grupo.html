@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MODO OPERACIONAL</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-2: #182234;
+      --border: #26334d;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #059669;
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      pointer-events: auto;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: #475d85;
+      background: #1f2c42;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: #03150e;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.green {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .badge.sky {
+      background: var(--sky-bg);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .badge.amber {
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    /* Tab sections */
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .sub {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .notice {
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+
+    .bar-bg {
+      height: 11px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.sky {
+      background: var(--sky);
+    }
+
+    .bar-fill.amber {
+      background: var(--amber);
+    }
+
+    .row-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03150e;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+      border-color: #34d399;
+    }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .btn-active {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #a7f3d0;
+    }
+
+    /* Checklist */
+    .check-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 11px 12px;
+    }
+
+    .check-btn.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #4d648d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-btn.done .check-icon {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03150e;
+    }
+
+    /* Exercises */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .day-btn {
+      text-align: left;
+      padding: 10px;
+      font-size: 0.78rem;
+    }
+
+    .day-btn.active {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #a7f3d0;
+    }
+
+    .ex-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ex-item.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .ex-meta {
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .ex-guide {
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 9px;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .ex-guide p {
+      margin: 0 0 6px;
+    }
+
+    .ex-guide p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ex-guide strong {
+      color: var(--text);
+    }
+
+    .ex-fields {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    /* Diet fractions */
+    .frac-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .frac-btn {
+      padding: 7px 4px;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .frac-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03150e;
+    }
+
+    .list-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    label.lbl {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      background: #0c1220;
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+    }
+
+    .bottom-nav-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      text-align: center;
+    }
+
+    .nav-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03150e;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .day-grid, .ex-fields {
+        grid-template-columns: 1fr;
+      }
+      .grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav-btn {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">MO</div>
+        <div>
+          <h1>MODO OPERACIONAL</h1>
+          <p id="header-info">Gustavo Carlos Santos • 85,0 kg • 1,75 m</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge green">Longevidade • Secagem • Shape</span>
+        <span class="badge sky" id="header-disc">Disciplina: 0%</span>
+      </div>
+    </header>
+
+    <!-- ABA 1: HOJE -->
+    <section id="tab-hoje" class="tab-section active">
+      <div class="notice">
+        <strong>Diretriz Principal:</strong> Foco em <strong>longevidade</strong>, <strong>secar cintura, flancos e pernas</strong> e <strong>crescer braço completo (bíceps + tríceps), peito, costas, ombros e pernas</strong>, protegendo sempre o <strong>pulso esquerdo</strong> e a <strong>canela</strong>.
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Peso, Objetivo &amp; Metas Automáticas</h2>
+          <span class="badge green" id="phase-badge">Secar Cintura / Secagem</span>
+        </div>
+        <p class="sub">Informe seu peso atual e escolha o foco do momento para recalcular água, proteína, carboidrato, gordura e calorias.</p>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="lbl" for="input-weight">Peso atual (kg)</label>
+            <input type="number" id="input-weight" step="0.1" min="40" max="220" value="85" />
+          </div>
+          <div>
+            <label class="lbl" for="select-phase">Fase / Objetivo</label>
+            <select id="select-phase">
+              <option value="secagem">Secar Cintura, Flancos &amp; Pernas</option>
+              <option value="manutencao">Manter &amp; Definir com Energia</option>
+              <option value="massa">Crescer Braço, Tronco &amp; Pernas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-btns" style="margin-bottom:12px;">
+          <button type="button" class="btn-primary" data-action="recalc-targets">Atualizar Peso &amp; Metas</button>
+        </div>
+
+        <div class="grid-5" id="targets-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top">
+            <h2>Água Pura do Dia</h2>
+            <span class="badge sky" id="water-pct">0%</span>
+          </div>
+          <p class="sub" id="water-text">0 ml / 3.150 ml</p>
+          <div class="bar-bg">
+            <div class="bar-fill sky" id="water-bar"></div>
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn-primary" data-action="water" data-val="250">+250 ml</button>
+            <button type="button" class="btn-primary" data-action="water" data-val="500">+500 ml</button>
+            <button type="button" data-action="water" data-val="-250">-250 ml</button>
+            <button type="button" class="btn-danger" data-action="water-reset">Zerar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h2>Cuidados Articulares</h2>
+            <span class="badge amber">Segurança</span>
+          </div>
+          <p class="sub" style="margin-bottom:6px;">
+            <strong>Pulso esquerdo:</strong> evite apoiar a mão aberta no chão com carga dobrando o punho para trás. Prefira pegada neutra (martelo), halteres ou máquinas alinhadas.
+          </p>
+          <p class="sub" style="margin:0;">
+            <strong>Canela:</strong> priorize bicicleta ergométrica ou caminhada inclinada nos cardios e pare se sentir dor aguda na frente da canela.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Checklist Diário</h2>
+          <span class="badge green" id="check-count">0 / 5</span>
+        </div>
+        <p class="sub">Toque para marcar os hábitos concluídos hoje.</p>
+        <div id="checklist-box"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: TREINO -->
+    <section id="tab-treino" class="tab-section">
+      <div class="card">
+        <div class="card-top">
+          <h2>Divisão 6 Dias: Push / Pull / Legs + Cardio + Upper + Lower</h2>
+          <span class="badge green" id="active-day-badge">Dia 1</span>
+        </div>
+        <p class="sub">
+          Nomes fáceis de entender, explicação clara de por que cada exercício vale a pena e como executar passo a passo.
+        </p>
+
+        <div class="day-grid" id="day-buttons-grid">
+          <button type="button" class="day-btn active" data-action="select-day" data-day="day1">Dia 1: Push (Peito, Ombro, Tríceps)</button>
+          <button type="button" class="day-btn" data-action="select-day" data-day="day2">Dia 2: Pull (Costas &amp; Bíceps)</button>
+          <button type="button" class="day-btn" data-action="select-day" data-day="day3">Dia 3: Legs (Pernas)</button>
+          <button type="button" class="day-btn" data-action="select-day" data-day="day4">Dia 4: Cardio Leve (Secagem)</button>
+          <button type="button" class="day-btn" data-action="select-day" data-day="day5">Dia 5: Upper (2 de Cada Grupo)</button>
+          <button type="button" class="day-btn" data-action="select-day" data-day="day6">Dia 6: Lower &amp; Cardio</button>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="lbl" for="select-day-dropdown">Ou selecione o dia pela lista:</label>
+          <select id="select-day-dropdown">
+            <option value="day1">Dia 1 — Push (Peito, Ombro &amp; Tríceps)</option>
+            <option value="day2">Dia 2 — Pull (Costas &amp; Bíceps: Inclinada, Scott, Martelo)</option>
+            <option value="day3">Dia 3 — Legs (Pernas Completas &amp; Canela Protegida)</option>
+            <option value="day4">Dia 4 — Cardio Leve (Baixo Impacto para Secar)</option>
+            <option value="day5">Dia 5 — Upper (2 Peito, 2 Costas, 2 Ombro, 2 Bíceps, 2 Tríceps)</option>
+            <option value="day6">Dia 6 — Lower &amp; Cardio (Posterior, Glúteo &amp; Secagem)</option>
+          </select>
+        </div>
+
+        <p class="sub" id="workout-day-desc" style="color:var(--text); font-weight:700;"></p>
+        <div id="exercises-box"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: DIETA -->
+    <section id="tab-dieta" class="tab-section">
+      <div class="card">
+        <div class="card-top">
+          <h2>Macros do Dia (Sem Balança)</h2>
+          <span class="badge green" id="diet-kcal-badge">0 / 1.930 kcal</span>
+        </div>
+        <p class="sub">Controle prático por porções e frações do prato.</p>
+
+        <div class="grid-3">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+              <span>Proteína</span>
+              <span id="diet-ptn-lbl">0g / 155g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="diet-ptn-bar"></div></div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+              <span>Carboidrato</span>
+              <span id="diet-carb-lbl">0g / 185g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill sky" id="diet-carb-bar"></div></div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+              <span>Gordura</span>
+              <span id="diet-fat-lbl">0g / 62g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill amber" id="diet-fat-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="row-btns">
+          <button type="button" class="btn-primary" data-action="quick-meal" data-meal="shake">+ Shake Whey + Creatina + Banana</button>
+          <button type="button" class="btn-primary" data-action="quick-meal" data-meal="ovos">+ 3 Ovos + Requeijão Light</button>
+          <button type="button" data-action="quick-meal" data-meal="whey_leite">+ Whey + Leite</button>
+          <button type="button" data-action="quick-meal" data-meal="pao_ovos">+ Pão Integral + 2 Ovos</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Montador de Prato por Frações</h2>
+          <span class="badge sky" id="plate-est-badge">Prévia: ~0g P • ~0g C • ~0g G</span>
+        </div>
+        <p class="sub">Escolha o alimento e a fração aproximada do prato (0, 1/4, 1/2, 3/4 ou Livre).</p>
+
+        <div class="grid-3">
+          <div>
+            <label class="lbl" for="plate-carb-sel">Carboidrato</label>
+            <select id="plate-carb-sel">
+              <option value="arroz_feijao">Arroz e Feijão</option>
+              <option value="arroz">Arroz</option>
+              <option value="batata">Batata / Mandioca</option>
+              <option value="macarrao">Macarrão</option>
+            </select>
+            <div class="frac-row" id="frac-carb-row">
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="carb" data-val="0">0</button>
+              <button type="button" class="frac-btn active" data-action="set-frac" data-part="carb" data-val="0.25">1/4</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="carb" data-val="0.5">1/2</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="carb" data-val="0.75">3/4</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="carb" data-val="1">Livre</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl" for="plate-prot-sel">Proteína</label>
+            <select id="plate-prot-sel">
+              <option value="frango">Frango Grelhado / Assado</option>
+              <option value="carne">Carne Magra</option>
+              <option value="ovos">Ovos</option>
+              <option value="frango_frito">Frango Empanado / Frito</option>
+            </select>
+            <div class="frac-row" id="frac-prot-row">
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="prot" data-val="0">0</button>
+              <button type="button" class="frac-btn active" data-action="set-frac" data-part="prot" data-val="0.25">1/4</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="prot" data-val="0.5">1/2</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="prot" data-val="0.75">3/4</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="prot" data-val="1">Livre</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl" for="plate-veg-sel">Salada / Legumes</label>
+            <select id="plate-veg-sel">
+              <option value="salada">Salada / Legumes</option>
+              <option value="sem">Sem salada</option>
+            </select>
+            <div class="frac-row" id="frac-veg-row">
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="veg" data-val="0">0</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="veg" data-val="0.25">1/4</button>
+              <button type="button" class="frac-btn active" data-action="set-frac" data-part="veg" data-val="0.5">1/2</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="veg" data-val="0.75">3/4</button>
+              <button type="button" class="frac-btn" data-action="set-frac" data-part="veg" data-val="1">Livre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-btns">
+          <button type="button" class="btn-primary" data-action="add-plate">+ Registrar Prato Montado</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Refeições Registradas Hoje</h2>
+          <span class="badge" id="meals-count">0 refeições</span>
+        </div>
+        <div id="meals-list-box"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: REGISTROS -->
+    <section id="tab-registros" class="tab-section">
+      <div class="card">
+        <div class="card-top">
+          <h2>Salvar Resumo do Dia</h2>
+          <span class="badge green" id="rec-date-badge">Hoje</span>
+        </div>
+        <p class="sub" id="rec-summary-text"></p>
+        <div style="margin-bottom:10px;">
+          <label class="lbl" for="rec-note-input">Observações do dia (treino, sono, pulso, canela, energia)</label>
+          <input type="text" id="rec-note-input" placeholder="Ex: Treino de costas e bíceps rendeu muito, pulso sem dor..." />
+        </div>
+        <div class="row-btns">
+          <button type="button" class="btn-primary" data-action="save-day">Salvar Dia no Histórico</button>
+          <button type="button" data-action="new-day">Iniciar Novo Dia</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Histórico de Dias</h2>
+          <span class="badge sky" id="hist-count">0 dias</span>
+        </div>
+        <div id="history-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2>Backup &amp; Restauração (JSON)</h2>
+          <span class="badge amber">Segurança</span>
+        </div>
+        <p class="sub">Exporte ou copie seus dados para guardar fora do navegador, ou cole aqui para restaurar.</p>
+        <textarea id="json-box" rows="4" placeholder="Clique em Exportar JSON para ver seus dados..."></textarea>
+        <div class="row-btns">
+          <button type="button" class="btn-primary" data-action="export-json">Exportar JSON</button>
+          <button type="button" data-action="copy-json">Copiar JSON</button>
+          <button type="button" data-action="import-json">Importar JSON</button>
+          <button type="button" class="btn-danger" data-action="reset-all">Resetar Tudo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: EVOLUÇÃO -->
+    <section id="tab-evolucao" class="tab-section">
+      <div class="card">
+        <div class="card-top">
+          <h2>Evolução Física &amp; Medidas</h2>
+          <span class="badge green" id="evo-imc-badge">IMC: 27,8</span>
+        </div>
+        <p class="sub">Acompanhe peso, cintura/flancos e marcas de força ao longo das semanas.</p>
+
+        <div class="grid-3">
+          <div>
+            <label class="lbl" for="evo-weight">Peso (kg)</label>
+            <input type="number" id="evo-weight" step="0.1" value="85" />
+          </div>
+          <div>
+            <label class="lbl" for="evo-waist">Cintura / Flancos (cm)</label>
+            <input type="number" id="evo-waist" step="0.5" placeholder="Ex: 86" />
+          </div>
+          <div>
+            <label class="lbl" for="evo-arm">Braço contraído (cm)</label>
+            <input type="number" id="evo-arm" step="0.5" placeholder="Ex: 38" />
+          </div>
+          <div>
+            <label class="lbl" for="evo-pullups">Barra fixa pronada (reps)</label>
+            <input type="number" id="evo-pullups" step="1" value="3" />
+          </div>
+          <div>
+            <label class="lbl" for="evo-note">Observação da evolução</label>
+            <input type="text" id="evo-note" placeholder="Ex: Cintura baixando e braço mais cheio" />
+          </div>
+        </div>
+
+        <div class="row-btns">
+          <button type="button" class="btn-primary" data-action="save-evo">Registrar Evolução</button>
+        </div>
+
+        <div id="evo-list-box" style="margin-top:14px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra de Navegação Inferior Fixa -->
+  <nav class="bottom-nav" aria-label="Navegação">
+    <div class="bottom-nav-grid">
+      <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="hoje">Hoje</button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="treino">Treino</button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="dieta">Dieta</button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="registros">Registros</button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="evolucao">Evolução</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'modo_operacional_clean_v1';
+      var memStore = {};
+
+      function safeGet(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) {}
+        return memStore[key] || null;
+      }
+
+      function safeSet(key, val) {
+        memStore[key] = val;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, val);
+          }
+        } catch (e) {}
+      }
+
+      function safeClear(key) {
+        delete memStore[key];
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (e) {}
+      }
+
+      function getTodayStr() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatDateBR(str) {
+        if (!str || str.indexOf('-') === -1) return str || 'Hoje';
+        var p = str.split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function calcTargets(weightKg, phase) {
+        var w = Math.max(40, Math.min(220, Number(weightKg) || 85));
+        var hCm = 175;
+        var bmr = 10 * w + 6.25 * hCm - 5 * 20 + 5;
+        var tdee = bmr * 1.48;
+
+        var mult = 0.86;
+        var ptnFactor = 1.85;
+        var fatFactor = 0.72;
+        var waterFactor = 37;
+
+        if (phase === 'manutencao') {
+          mult = 0.96;
+          ptnFactor = 1.9;
+          fatFactor = 0.75;
+          waterFactor = 38;
+        } else if (phase === 'massa') {
+          mult = 1.08;
+          ptnFactor = 2.0;
+          fatFactor = 0.8;
+          waterFactor = 40;
+        }
+
+        var protein = Math.round((w * ptnFactor) / 5) * 5;
+        var fat = Math.round((w * fatFactor) / 2) * 2;
+        var targetKcal = Math.round((tdee * mult) / 10) * 10;
+        var carbs = Math.max(70, Math.round(((targetKcal - protein * 4 - fat * 9) / 4) / 5) * 5);
+        var kcal = protein * 4 + carbs * 4 + fat * 9;
+        var waterMl = Math.round((w * waterFactor) / 50) * 50;
+
+        return {
+          waterMl: waterMl,
+          protein: protein,
+          carbs: carbs,
+          fat: fat,
+          kcal: kcal
+        };
+      }
+
+      var CHECKLIST = [
+        { id: 'c_agua', title: 'Bater a meta de água pura do dia', desc: 'Mantém hidratação, saciedade e desempenho muscular.' },
+        { id: 'c_shake', title: 'Tomar shake com Whey + Creatina', desc: 'Ajuda a bater proteína e evita desconforto estomacal.' },
+        { id: 'c_jantar', title: 'Jantar mais leve em carboidrato', desc: 'Acelera a secagem de cintura e flancos.' },
+        { id: 'c_treino', title: 'Treinar respeitando pulso esquerdo e canela', desc: 'Consistência e longevidade sem agravar lesões.' },
+        { id: 'c_sono', title: 'Dormir bem para recuperação muscular', desc: 'É no descanso que o músculo cresce e o corpo seca.' }
+      ];
+
+      var WORKOUTS = {
+        day1: {
+          label: 'Dia 1 — Push: Peito, Ombros & Tríceps (Pulso Esquerdo OK)',
+          exercises: [
+            {
+              id: 'd1_1',
+              name: 'Supino Reto com Halteres ou Máquina Articulada',
+              spec: '3 séries x 8 a 12 reps • Descanso: 1 min 45s',
+              why: 'Trabalha o peitoral por inteiro e permite ajustar o ângulo da mão para proteger o pulso esquerdo.',
+              how: 'Apoie bem as costas no banco, desça os halteres até perto da linha do peito com controle e empurre para cima.'
+            },
+            {
+              id: 'd1_2',
+              name: 'Supino Inclinado com Halteres ou Máquina',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 30s',
+              why: 'Enche a parte de cima do peito (perto da clavícula), deixando o tronco com visual mais forte.',
+              how: 'Use banco inclinado moderado, empurre para cima sem dobrar o punho esquerdo para trás e desça devagar.'
+            },
+            {
+              id: 'd1_3',
+              name: 'Crucifixo na Máquina ou Polia (Fechamento de Peito)',
+              spec: '2 séries x 12 a 15 reps • Descanso: 1 min 15s',
+              why: 'Alongamento e contração contínua do peitoral sem sobrecarregar articulações.',
+              how: 'Mantenha leve flexão nos cotovelos, abra até alongar o peito e junte os braços à frente.'
+            },
+            {
+              id: 'd1_4',
+              name: 'Elevação Lateral com Halteres ou Cabo (Largura do Ombro)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min',
+              why: 'Alarga a parte lateral dos ombros, fazendo a cintura parecer mais fina.',
+              how: 'Levante os braços para os lados até a altura dos ombros sem subir o trapézio e desça controlado.'
+            },
+            {
+              id: 'd1_5',
+              name: 'Desenvolvimento com Pegada Neutra / Máquina',
+              spec: '2 séries x 8 a 12 reps • Descanso: 1 min 30s',
+              why: 'Fortalece o ombro por completo com estabilidade e segurança.',
+              how: 'Empurre os pesos para cima mantendo o abdômen firme e desça sem trancos.'
+            },
+            {
+              id: 'd1_6',
+              name: 'Tríceps na Polia (Corda ou Barra) + Tríceps Acima da Cabeça',
+              spec: '4 séries totais (2 polia + 2 acima da cabeça) x 10 a 15 reps',
+              why: 'O tríceps representa a maior parte do volume do braço; essa dupla preenche toda a parte de trás do braço.',
+              how: 'Na polia, cole os cotovelos nas costelas e estenda; acima da cabeça, desça o peso atrás da nuca e estenda.'
+            }
+          ]
+        },
+        day2: {
+          label: 'Dia 2 — Pull: Costas & Bíceps Completo (Inclinada, Scott e Martelo)',
+          exercises: [
+            {
+              id: 'd2_1',
+              name: 'Barra Fixa ou Puxada Alta Aberta (Largura das Costas)',
+              spec: '3 séries x 8 a 12 reps • Descanso: 1 min 45s',
+              why: 'Dá largura às costas ("asa"), melhorando a proporção entre tronco e cintura.',
+              how: 'Abaixe os ombros antes de puxar, leve o peito em direção à barra/puxador e desça devagar.'
+            },
+            {
+              id: 'd2_2',
+              name: 'Remada Curvada ou Remada Baixa Neutra (Espessura das Costas)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 30s',
+              why: 'Dá volume e densidade ao meio das costas e fortalece a postura para a vida toda.',
+              how: 'Mantenha a coluna reta, puxe o peso em direção ao umbigo/baixo peito e retorne controlando.'
+            },
+            {
+              id: 'd2_3',
+              name: 'Remada Unilateral com Halter / Cabo (Equilíbrio)',
+              spec: '2 séries x 10 a 12 reps por lado • Descanso: 1 min 15s',
+              why: 'Corrige diferença de força entre o lado direito e o esquerdo.',
+              how: 'Apoie o tronco com firmeza, puxe o halter na direção do quadril sem girar o corpo e desça.'
+            },
+            {
+              id: 'd2_4',
+              name: 'Rosca Inclinada no Banco (Frente do Braço Bem Alongada)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 15s',
+              why: 'Com o braço atrás da linha do tronco no banco inclinado, alonga bastante o bíceps para ganhar volume.',
+              how: 'Sente inclinado, deixe os halteres caírem atrás do tronco, suba sem jogar o ombro e desça devagar.'
+            },
+            {
+              id: 'd2_5',
+              name: 'Rosca Scott / Braço Apoiado (Isolamento e Pico)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 15s',
+              why: 'Trava o braço no apoio para evitar roubo do corpo e focar na contração limpa do bíceps.',
+              how: 'Apoie o braço mantendo o pulso esquerdo alinhado e confortável, suba até contrair e desça controlado.'
+            },
+            {
+              id: 'd2_6',
+              name: 'Rosca Martelo (Grossura Lateral do Braço e Antebraço)',
+              spec: '3 séries x 10 a 14 reps • Descanso: 1 min 15s',
+              why: 'Pegada neutra (vertical) engrossa o braço de frente e fortalece o antebraço sem forçar o punho.',
+              how: 'Segure os halteres com as palmas viradas uma para a outra, suba sem balançar o corpo e desça devagar.'
+            }
+          ]
+        },
+        day3: {
+          label: 'Dia 3 — Legs: Pernas Completas & Canela Protegida',
+          exercises: [
+            {
+              id: 'd3_1',
+              name: 'Agachamento Guiado (Smith) ou Livre',
+              spec: '3 séries x 8 a 12 reps • Descanso: 2 min',
+              why: 'Trabalha coxas e glúteos com alto gasto calórico, ajudando a secar barriga e pernas.',
+              how: 'Pés firmes, joelhos acompanhando a ponta dos pés, desça até onde mantiver a coluna firme e suba.'
+            },
+            {
+              id: 'd3_2',
+              name: 'Leg Press 45°',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 45s',
+              why: 'Dá força e firmeza às coxas com apoio das costas e sem impacto na canela.',
+              how: 'Apoie os pés inteiros na plataforma, desça até 90° sem tirar o quadril do banco e empurre.'
+            },
+            {
+              id: 'd3_3',
+              name: 'Cadeira Extensora (Frente da Coxa)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min 15s',
+              why: 'Define e fortalece a parte da frente da coxa com controle.',
+              how: 'Ajuste o rolo acima do tornozelo sem pressionar a canela, estenda os joelhos e desça devagar.'
+            },
+            {
+              id: 'd3_4',
+              name: 'Mesa ou Cadeira Flexora (Parte de Trás da Coxa)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min 15s',
+              why: 'Equilibra a força da perna e protege os joelhos a longo prazo.',
+              how: 'Puxe o rolo com firmeza sem levantar o quadril e volte controlando.'
+            },
+            {
+              id: 'd3_5',
+              name: 'Panturrilha em Pé ou Sentado (Sem Dor na Canela)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min',
+              why: 'Fortalece a panturrilha para dar base e firmeza à perna.',
+              how: 'Suba na ponta dos pés, segure 1 segundo no alto e desça devagar.'
+            }
+          ]
+        },
+        day4: {
+          label: 'Dia 4 — Cardio Leve: Secar Sem Castigar a Canela',
+          exercises: [
+            {
+              id: 'd4_1',
+              name: 'Bicicleta Ergométrica ou Caminhada Inclinada',
+              spec: '35 a 45 min • Ritmo moderado contínuo',
+              why: 'Queima calorias para secar barriga, flancos e pernas sem o impacto repetitivo que inflama a canela.',
+              how: 'Mantenha um ritmo firme em que você ainda consiga falar frases curtas sem perder o fôlego.'
+            },
+            {
+              id: 'd4_2',
+              name: 'Soltura & Mobilidade de Ombros, Quadril e Tornozelo',
+              spec: '8 a 10 min • Leve e sem dor',
+              why: 'Melhora a recuperação muscular e preserva a saúde das articulações para a longevidade.',
+              how: 'Faça movimentos amplos e suaves sem forçar o pulso esquerdo.'
+            }
+          ]
+        },
+        day5: {
+          label: 'Dia 5 — Upper (Sexta-feira): 2 Peito, 2 Costas, 2 Ombros, 2 Bíceps & 2 Tríceps',
+          exercises: [
+            {
+              id: 'd5_1',
+              name: '[Peito 1/2] Supino Reto com Halteres ou Máquina Articulada',
+              spec: '3 séries x 8 a 12 reps • Descanso: 1 min 30s',
+              why: 'Segundo estímulo semanal para dar volume geral ao peitoral sem travar o alinhamento do pulso esquerdo.',
+              how: 'Apoie bem as escápulas no banco, empurre os pesos para cima mantendo o punho firme e desça até a linha do peito.'
+            },
+            {
+              id: 'd5_2',
+              name: '[Peito 2/2] Supino Inclinado com Halteres ou Crucifixo na Máquina',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 15s',
+              why: 'Preenche a parte de cima do peito e melhora o contorno do tronco.',
+              how: 'Faça o movimento controlado até alongar o peitoral e feche/empurre sem dobrar o punho esquerdo para trás.'
+            },
+            {
+              id: 'd5_3',
+              name: '[Costas 1/2] Puxada Alta Aberta ou Pegada Neutra (Largura)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 30s',
+              why: 'Reforça a largura das costas ("asa") para deixar o tronco mais largo e a cintura visualmente menor.',
+              how: 'Abaixe os ombros antes de puxar, leve o puxador até a parte alta do peito e suba devagar.'
+            },
+            {
+              id: 'd5_4',
+              name: '[Costas 2/2] Remada Baixa com Triângulo ou Remada na Máquina (Espessura)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 15s',
+              why: 'Fortalece o miolo das costas e sustenta a postura ereta para a longevidade.',
+              how: 'Mantenha a coluna reta, puxe em direção ao abdômen apertando as costas no final e volte controlando.'
+            },
+            {
+              id: 'd5_5',
+              name: '[Ombros 1/2] Elevação Lateral com Halteres ou Cabo (Largura)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min',
+              why: 'Aumenta a largura lateral dos ombros, deixando o braço e o tronco mais imponentes.',
+              how: 'Levante os braços para os lados até perto da linha dos ombros sem encolher o trapézio e desça devagar.'
+            },
+            {
+              id: 'd5_6',
+              name: '[Ombros 2/2] Crucifixo Inverso / Posterior de Ombro na Máquina ou Cabo',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min',
+              why: 'Trabalha a parte de trás do ombro para deixar o ombro redondo 360° e proteger a articulação.',
+              how: 'Abra os braços para trás focando na parte posterior do ombro e retorne sem dar tranco.'
+            },
+            {
+              id: 'd5_7',
+              name: '[Bíceps 1/2] Rosca Inclinada no Banco (Frente do Braço Alongada)',
+              spec: '3 séries x 10 a 12 reps • Descanso: 1 min 15s',
+              why: 'Alonga bem o bíceps com o braço atrás do tronco para estimular o crescimento na frente do braço.',
+              how: 'Sente inclinado, deixe os braços caírem atrás do tronco, suba sem jogar o ombro e desça devagar.'
+            },
+            {
+              id: 'd5_8',
+              name: '[Bíceps 2/2] Rosca Martelo com Halteres ou Corda (Grossura & Antebraço)',
+              spec: '3 séries x 10 a 14 reps • Descanso: 1 min 15s',
+              why: 'Pegada neutra (vertical) engrossa o braço de frente e fortalece o antebraço com total segurança para o pulso esquerdo.',
+              how: 'Segure os halteres ou a corda com as palmas viradas uma para a outra, suba sem balançar o tronco e desça controlado.'
+            },
+            {
+              id: 'd5_9',
+              name: '[Tríceps 1/2] Tríceps na Polia com Corda ou Barra (Parte de Trás / Lateral)',
+              spec: '3 séries x 10 a 15 reps • Descanso: 1 min 15s',
+              why: 'Mantém tensão constante na parte de trás do braço, que é a região que dá mais volume total ao braço.',
+              how: 'Cole os cotovelos nas costelas, empurre até estender bem os braços e suba controlando.'
+            },
+            {
+              id: 'd5_10',
+              name: '[Tríceps 2/2] Tríceps Acima da Cabeça na Polia ou com Halter (Alongamento)',
+              spec: '3 séries x 10 a 14 reps • Descanso: 1 min 15s',
+              why: 'Alongamento máximo da parte mais comprida do tríceps para preencher o braço por completo (opcional: fechar com 3 séries de prancha no antebraço).',
+              how: 'Deixe o peso descer atrás da cabeça controlando o movimento e estenda os cotovelos sem forçar o punho esquerdo.'
+            }
+          ]
+        },
+        day6: {
+          label: 'Dia 6 — Lower & Cardio: Pernas, Glúteos & Secagem',
+          exercises: [
+            {
+              id: 'd6_1',
+              name: 'Mesa ou Cadeira Flexora (Ênfase Parte de Trás da Coxa)',
+              spec: '3 séries x 12 a 15 reps • Descanso: 1 min 15s',
+              why: 'Dá desenho e firmeza à parte posterior da coxa.',
+              how: 'Contraia bem na subida e volte devagar.'
+            },
+            {
+              id: 'd6_2',
+              name: 'Leg Press ou Passada Controlada',
+              spec: '2 séries x 10 a 12 reps • Descanso: 1 min 30s',
+              why: 'Mantém estímulo de força nas pernas e gasto calórico alto.',
+              how: 'Mantenha joelhos alinhados e troque por leg press se a canela incomodar.'
+            },
+            {
+              id: 'd6_3',
+              name: 'Cadeira Abdutora / Glúteo na Máquina',
+              spec: '2 séries x 12 a 15 reps • Descanso: 1 min',
+              why: 'Fortalece glúteos e estabiliza o quadril para longevidade.',
+              how: 'Movimento controlado sem girar o tronco.'
+            },
+            {
+              id: 'd6_4',
+              name: 'Cardio Final de Baixo Impacto (Bicicleta ou Caminhada)',
+              spec: '20 a 30 min • Ritmo moderado',
+              why: 'Fecha a semana aumentando a queima calórica sem impacto na canela.',
+              how: 'Mantenha ritmo constante até terminar.'
+            }
+          ]
+        }
+      };
+
+      var QUICK_MEALS = {
+        shake: { name: 'Shake: Whey + Creatina + Banana Prata', p: 27, c: 26, f: 2 },
+        ovos: { name: '3 Ovos + Requeijão Light', p: 21, c: 2, f: 18 },
+        whey_leite: { name: 'Shake: Whey + Leite', p: 31, c: 12, f: 4 },
+        pao_ovos: { name: 'Pão Integral + 2 Ovos', p: 17, c: 26, f: 11 }
+      };
+
+      var PLATE_MACROS = {
+        carb: {
+          arroz_feijao: { label: 'Arroz e Feijão', p: 14, c: 82, f: 3 },
+          arroz: { label: 'Arroz', p: 6, c: 78, f: 1 },
+          batata: { label: 'Batata/Mandioca', p: 5, c: 68, f: 1 },
+          macarrao: { label: 'Macarrão', p: 12, c: 86, f: 3 }
+        },
+        prot: {
+          frango: { label: 'Frango', p: 64, c: 0, f: 8 },
+          carne: { label: 'Carne Magra', p: 58, c: 0, f: 16 },
+          ovos: { label: 'Ovos', p: 36, c: 2, f: 30 },
+          frango_frito: { label: 'Frango Empanado', p: 48, c: 24, f: 28 }
+        },
+        veg: {
+          salada: { label: 'Salada/Legumes', p: 3, c: 10, f: 1 },
+          sem: { label: 'Sem salada', p: 0, c: 0, f: 0 }
+        }
+      };
+
+      function createDefaultState() {
+        return {
+          tab: 'hoje',
+          day: 'day1',
+          weight: 85,
+          phase: 'secagem',
+          targets: calcTargets(85, 'secagem'),
+          date: getTodayStr(),
+          water: 0,
+          checks: {},
+          exDone: {},
+          exLoad: {},
+          meals: [],
+          plate: {
+            carbType: 'arroz_feijao',
+            protType: 'frango',
+            vegType: 'salada',
+            carbFrac: 0.25,
+            protFrac: 0.25,
+            vegFrac: 0.5
+          },
+          note: '',
+          history: [],
+          evolution: [
+            { date: getTodayStr(), weight: 85, waist: '', arm: '', pullups: 3, note: 'Ponto de partida' }
+          ]
+        };
+      }
+
+      function loadState() {
+        var def = createDefaultState();
+        var raw = safeGet(STORAGE_KEY);
+        if (!raw) return def;
+        try {
+          var obj = JSON.parse(raw);
+          if (!obj || typeof obj !== 'object') return def;
+          if (obj.tab) def.tab = obj.tab;
+          if (obj.day && WORKOUTS[obj.day]) def.day = obj.day;
+          if (obj.weight) def.weight = Number(obj.weight) || 85;
+          if (obj.phase) def.phase = obj.phase;
+          def.targets = calcTargets(def.weight, def.phase);
+          if (obj.date) def.date = obj.date;
+          if (typeof obj.water === 'number') def.water = obj.water;
+          if (obj.checks && typeof obj.checks === 'object') def.checks = obj.checks;
+          if (obj.exDone && typeof obj.exDone === 'object') def.exDone = obj.exDone;
+          if (obj.exLoad && typeof obj.exLoad === 'object') def.exLoad = obj.exLoad;
+          if (Array.isArray(obj.meals)) def.meals = obj.meals;
+          if (obj.plate && typeof obj.plate === 'object') {
+            def.plate.carbType = obj.plate.carbType || 'arroz_feijao';
+            def.plate.protType = obj.plate.protType || 'frango';
+            def.plate.vegType = obj.plate.vegType || 'salada';
+            def.plate.carbFrac = Number(obj.plate.carbFrac ?? 0.25);
+            def.plate.protFrac = Number(obj.plate.protFrac ?? 0.25);
+            def.plate.vegFrac = Number(obj.plate.vegFrac ?? 0.5);
+          }
+          if (typeof obj.note === 'string') def.note = obj.note;
+          if (Array.isArray(obj.history)) def.history = obj.history;
+          if (Array.isArray(obj.evolution) && obj.evolution.length) def.evolution = obj.evolution;
+          return def;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      var state = loadState();
+      var toastTimer = null;
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 1600);
+      }
+
+      function persist(msg) {
+        safeSet(STORAGE_KEY, JSON.stringify(state));
+        if (msg) showToast(msg);
+      }
+
+      function getMacrosSum() {
+        var p = 0, c = 0, f = 0;
+        for (var i = 0; i < state.meals.length; i++) {
+          p += Number(state.meals[i].p) || 0;
+          c += Number(state.meals[i].c) || 0;
+          f += Number(state.meals[i].f) || 0;
+        }
+        return { p: Math.round(p), c: Math.round(c), f: Math.round(f), kcal: Math.round(p * 4 + c * 4 + f * 9) };
+      }
+
+      function getPlatePreview() {
+        var cObj = PLATE_MACROS.carb[state.plate.carbType] || PLATE_MACROS.carb.arroz_feijao;
+        var pObj = PLATE_MACROS.prot[state.plate.protType] || PLATE_MACROS.prot.frango;
+        var vObj = PLATE_MACROS.veg[state.plate.vegType] || PLATE_MACROS.veg.salada;
+        var vFrac = state.plate.vegType === 'sem' ? 0 : state.plate.vegFrac;
+
+        var p = Math.round(cObj.p * state.plate.carbFrac + pObj.p * state.plate.protFrac + vObj.p * vFrac);
+        var c = Math.round(cObj.c * state.plate.carbFrac + pObj.c * state.plate.protFrac + vObj.c * vFrac);
+        var f = Math.round(cObj.f * state.plate.carbFrac + pObj.f * state.plate.protFrac + vObj.f * vFrac);
+        return { p: p, c: c, f: f, kcal: p * 4 + c * 4 + f * 9 };
+      }
+
+      function renderTabs() {
+        var sections = document.querySelectorAll('.tab-section');
+        for (var i = 0; i < sections.length; i++) {
+          sections[i].classList.toggle('active', sections[i].id === 'tab-' + state.tab);
+        }
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === state.tab);
+        }
+      }
+
+      function renderHoje() {
+        var wStr = Number(state.weight).toFixed(1).replace('.', ',');
+        document.getElementById('header-info').textContent = 'Gustavo Carlos Santos • ' + wStr + ' kg • 1,75 m';
+
+        var doneChecks = 0;
+        for (var i = 0; i < CHECKLIST.length; i++) {
+          if (state.checks[CHECKLIST[i].id]) doneChecks++;
+        }
+        var waterOk = state.water >= Math.round(state.targets.waterMl * 0.85) ? 1 : 0;
+        var discPct = Math.round(((doneChecks + waterOk) / (CHECKLIST.length + 1)) * 100);
+        document.getElementById('header-disc').textContent = 'Disciplina: ' + discPct + '%';
+
+        var phaseNames = {
+          secagem: 'Secar Cintura, Flancos & Pernas',
+          manutencao: 'Manter & Definir com Energia',
+          massa: 'Crescer Braço, Tronco & Pernas'
+        };
+        document.getElementById('phase-badge').textContent = phaseNames[state.phase] || 'Secagem';
+
+        var wIn = document.getElementById('input-weight');
+        if (wIn && document.activeElement !== wIn) wIn.value = state.weight;
+        var pSel = document.getElementById('select-phase');
+        if (pSel) pSel.value = state.phase;
+
+        var t = state.targets;
+        var wLiters = (t.waterMl / 1000).toFixed(2).replace('.', ',');
+        document.getElementById('targets-grid').innerHTML =
+          '<div class="stat-box"><span>Água Alvo</span><strong>' + wLiters + ' L</strong></div>' +
+          '<div class="stat-box"><span>Proteína</span><strong>' + t.protein + ' g</strong></div>' +
+          '<div class="stat-box"><span>Carboidrato</span><strong>' + t.carbs + ' g</strong></div>' +
+          '<div class="stat-box"><span>Gordura</span><strong>' + t.fat + ' g</strong></div>' +
+          '<div class="stat-box"><span>Calorias Est.</span><strong>' + t.kcal + ' kcal</strong></div>';
+
+        var pct = Math.min(100, Math.round((state.water / Math.max(1, t.waterMl)) * 100));
+        document.getElementById('water-pct').textContent = pct + '%';
+        document.getElementById('water-text').textContent = state.water + ' ml / ' + t.waterMl + ' ml';
+        document.getElementById('water-bar').style.width = pct + '%';
+
+        var cHtml = '';
+        for (var c = 0; c < CHECKLIST.length; c++) {
+          var item = CHECKLIST[c];
+          var isDone = !!state.checks[item.id];
+          cHtml +=
+            '<button type="button" class="check-btn' + (isDone ? ' done' : '') + '" data-action="toggle-check" data-id="' + item.id + '">' +
+              '<span class="check-icon">' + (isDone ? '✓' : '') + '</span>' +
+              '<span>' +
+                '<strong style="display:block; font-size:0.86rem;">' + item.title + '</strong>' +
+                '<span style="display:block; font-size:0.76rem; color:var(--muted); margin-top:2px;">' + item.desc + '</span>' +
+              '</span>' +
+            '</button>';
+        }
+        document.getElementById('checklist-box').innerHTML = cHtml;
+        document.getElementById('check-count').textContent = doneChecks + ' / ' + CHECKLIST.length;
+      }
+
+      function renderTreino() {
+        var dayKey = WORKOUTS[state.day] ? state.day : 'day1';
+        var dayData = WORKOUTS[dayKey];
+
+        var dayBtns = document.querySelectorAll('.day-btn');
+        for (var i = 0; i < dayBtns.length; i++) {
+          dayBtns[i].classList.toggle('active', dayBtns[i].getAttribute('data-day') === dayKey);
+        }
+
+        var drop = document.getElementById('select-day-dropdown');
+        if (drop) drop.value = dayKey;
+
+        document.getElementById('active-day-badge').textContent = 'Dia ' + dayKey.replace('day', '');
+        document.getElementById('workout-day-desc').textContent = dayData.label;
+
+        var html = '';
+        for (var e = 0; e < dayData.exercises.length; e++) {
+          var ex = dayData.exercises[e];
+          var done = !!state.exDone[ex.id];
+          var loadVal = state.exLoad[ex.id] || '';
+          html +=
+            '<div class="ex-item' + (done ? ' done' : '') + '">' +
+              '<div class="ex-head">' +
+                '<div>' +
+                  '<div class="ex-title">' + (e + 1) + '. ' + ex.name + '</div>' +
+                  '<div class="ex-meta">' + ex.spec + '</div>' +
+                '</div>' +
+                '<button type="button" class="' + (done ? 'btn-primary' : '') + '" data-action="toggle-ex" data-id="' + ex.id + '">' +
+                  (done ? '✓ Feito' : 'Marcar Feito') +
+                '</button>' +
+              '</div>' +
+              '<div class="ex-guide">' +
+                '<p><strong>Por que vale a pena:</strong> ' + ex.why + '</p>' +
+                '<p><strong>Como fazer:</strong> ' + ex.how + '</p>' +
+              '</div>' +
+              '<div class="ex-fields">' +
+                '<input type="text" data-ex-load="' + ex.id + '" value="' + loadVal.replace(/"/g, '&quot;') + '" placeholder="Carga / tempo (ex: 14 kg)" />' +
+                '<div style="font-size:0.75rem; color:var(--muted); display:flex; align-items:center;">Salva automaticamente ao digitar</div>' +
+              '</div>' +
+            '</div>';
+        }
+        document.getElementById('exercises-box').innerHTML = html;
+      }
+
+      function renderDieta() {
+        var sum = getMacrosSum();
+        var t = state.targets;
+        document.getElementById('diet-kcal-badge').textContent = sum.kcal + ' / ' + t.kcal + ' kcal';
+        document.getElementById('diet-ptn-lbl').textContent = sum.p + 'g / ' + t.protein + 'g';
+        document.getElementById('diet-carb-lbl').textContent = sum.c + 'g / ' + t.carbs + 'g';
+        document.getElementById('diet-fat-lbl').textContent = sum.f + 'g / ' + t.fat + 'g';
+
+        document.getElementById('diet-ptn-bar').style.width = Math.min(100, Math.round((sum.p / Math.max(1, t.protein)) * 100)) + '%';
+        document.getElementById('diet-carb-bar').style.width = Math.min(100, Math.round((sum.c / Math.max(1, t.carbs)) * 100)) + '%';
+        document.getElementById('diet-fat-bar').style.width = Math.min(100, Math.round((sum.f / Math.max(1, t.fat)) * 100)) + '%';
+
+        document.getElementById('plate-carb-sel').value = state.plate.carbType;
+        document.getElementById('plate-prot-sel').value = state.plate.protType;
+        document.getElementById('plate-veg-sel').value = state.plate.vegType;
+
+        var fracBtns = document.querySelectorAll('.frac-btn');
+        for (var i = 0; i < fracBtns.length; i++) {
+          var btn = fracBtns[i];
+          var part = btn.getAttribute('data-part');
+          var val = Number(btn.getAttribute('data-val'));
+          var targetVal = part === 'carb' ? state.plate.carbFrac : part === 'prot' ? state.plate.protFrac : state.plate.vegFrac;
+          btn.classList.toggle('active', Math.abs(val - targetVal) < 0.01);
+        }
+
+        var prev = getPlatePreview();
+        document.getElementById('plate-est-badge').textContent = 'Prévia: ~' + prev.p + 'g P • ~' + prev.c + 'g C • ~' + prev.f + 'g G (~' + prev.kcal + ' kcal)';
+
+        document.getElementById('meals-count').textContent = state.meals.length + (state.meals.length === 1 ? ' refeição' : ' refeições');
+        if (state.meals.length === 0) {
+          document.getElementById('meals-list-box').innerHTML = '<p class="sub" style="margin:0;">Nenhuma refeição registrada hoje.</p>';
+        } else {
+          var mHtml = '';
+          for (var m = 0; m < state.meals.length; m++) {
+            var meal = state.meals[m];
+            mHtml +=
+              '<div class="list-row">' +
+                '<div>' +
+                  '<strong style="display:block; font-size:0.84rem;">' + meal.name + '</strong>' +
+                  '<span style="font-size:0.75rem; color:var(--muted);">' + meal.p + 'g P • ' + meal.c + 'g C • ' + meal.f + 'g G</span>' +
+                '</div>' +
+                '<button type="button" class="btn-danger" data-action="del-meal" data-idx="' + m + '">Excluir</button>' +
+              '</div>';
+          }
+          document.getElementById('meals-list-box').innerHTML = mHtml;
+        }
+      }
+
+      function renderRegistros() {
+        var sum = getMacrosSum();
+        var doneChecks = 0;
+        for (var i = 0; i < CHECKLIST.length; i++) {
+          if (state.checks[CHECKLIST[i].id]) doneChecks++;
+        }
+        var doneEx = 0;
+        for (var k in state.exDone) {
+          if (state.exDone[k]) doneEx++;
+        }
+
+        document.getElementById('rec-date-badge').textContent = formatDateBR(state.date);
+        document.getElementById('rec-summary-text').textContent =
+          'Água: ' + state.water + ' ml • Macros: ' + sum.p + 'g P / ' + sum.c + 'g C / ' + sum.f + 'g G (' + sum.kcal + ' kcal) • Checklist: ' + doneChecks + '/' + CHECKLIST.length + ' • Exercícios feitos: ' + doneEx;
+
+        var noteEl = document.getElementById('rec-note-input');
+        if (noteEl && document.activeElement !== noteEl) noteEl.value = state.note;
+
+        document.getElementById('hist-count').textContent = state.history.length + (state.history.length === 1 ? ' dia' : ' dias');
+        if (state.history.length === 0) {
+          document.getElementById('history-box').innerHTML = '<p class="sub" style="margin:0;">Nenhum dia salvo ainda.</p>';
+        } else {
+          var hHtml = '';
+          for (var h = 0; h < state.history.length; h++) {
+            var item = state.history[h];
+            hHtml +=
+              '<div class="list-row" style="display:block;">' +
+                '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.85rem;">' +
+                  '<span>Dia ' + formatDateBR(item.date) + '</span>' +
+                  '<span style="color:#6ee7b7;">Água: ' + item.water + ' ml • ' + item.kcal + ' kcal</span>' +
+                '</div>' +
+                '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">' +
+                  'Macros: ' + item.p + 'g P / ' + item.c + 'g C / ' + item.f + 'g G • Checklist: ' + item.checks + '/' + CHECKLIST.length + ' • Exercícios: ' + item.ex +
+                '</div>' +
+                (item.note ? '<div style="font-size:0.78rem; margin-top:4px;">' + item.note + '</div>' : '') +
+              '</div>';
+          }
+          document.getElementById('history-box').innerHTML = hHtml;
+        }
+      }
+
+      function renderEvolucao() {
+        var imc = (state.weight / (1.75 * 1.75)).toFixed(1).replace('.', ',');
+        document.getElementById('evo-imc-badge').textContent = 'IMC: ' + imc;
+        document.getElementById('evo-weight').value = state.weight;
+
+        var eHtml = '';
+        for (var i = 0; i < state.evolution.length; i++) {
+          var ev = state.evolution[i];
+          eHtml +=
+            '<div class="list-row" style="display:block;">' +
+              '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.85rem;">' +
+                '<span>' + formatDateBR(ev.date) + ' — ' + Number(ev.weight).toFixed(1).replace('.', ',') + ' kg</span>' +
+                '<span style="color:#7dd3fc;">Barra: ' + (ev.pullups || 0) + ' reps</span>' +
+              '</div>' +
+              '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">' +
+                (ev.waist ? 'Cintura: ' + ev.waist + ' cm • ' : '') +
+                (ev.arm ? 'Braço: ' + ev.arm + ' cm • ' : '') +
+                (ev.note || '') +
+              '</div>' +
+            '</div>';
+        }
+        document.getElementById('evo-list-box').innerHTML = eHtml;
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderHoje();
+        renderTreino();
+        renderDieta();
+        renderRegistros();
+        renderEvolucao();
+      }
+
+      // Single reliable delegated click handler for all buttons
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!btn) return;
+
+        var action = btn.getAttribute('data-action');
+
+        if (action === 'switch-tab') {
+          var nextTab = btn.getAttribute('data-tab');
+          if (nextTab) {
+            state.tab = nextTab;
+            persist();
+            renderTabs();
+            window.scrollTo(0, 0);
+          }
+          return;
+        }
+
+        if (action === 'select-day') {
+          var nextDay = btn.getAttribute('data-day');
+          if (nextDay && WORKOUTS[nextDay]) {
+            state.day = nextDay;
+            persist('Treino: Dia ' + nextDay.replace('day', ''));
+            renderTreino();
+          }
+          return;
+        }
+
+        if (action === 'recalc-targets') {
+          var wVal = parseFloat(document.getElementById('input-weight').value);
+          var pVal = document.getElementById('select-phase').value;
+          if (!isNaN(wVal) && wVal >= 40 && wVal <= 220) {
+            state.weight = wVal;
+          }
+          state.phase = pVal;
+          state.targets = calcTargets(state.weight, state.phase);
+          persist('Metas atualizadas!');
+          renderAll();
+          return;
+        }
+
+        if (action === 'water') {
+          var delta = Number(btn.getAttribute('data-val')) || 0;
+          state.water = Math.max(0, state.water + delta);
+          persist('Água: ' + state.water + ' ml');
+          renderHoje();
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'water-reset') {
+          state.water = 0;
+          persist('Água zerada');
+          renderHoje();
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'toggle-check') {
+          var cid = btn.getAttribute('data-id');
+          state.checks[cid] = !state.checks[cid];
+          persist('Checklist atualizado');
+          renderHoje();
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'toggle-ex') {
+          var eid = btn.getAttribute('data-id');
+          state.exDone[eid] = !state.exDone[eid];
+          persist(state.exDone[eid] ? 'Exercício concluído!' : 'Marcação removida');
+          renderTreino();
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'quick-meal') {
+          var mKey = btn.getAttribute('data-meal');
+          var qm = QUICK_MEALS[mKey];
+          if (qm) {
+            state.meals.unshift({ name: qm.name, p: qm.p, c: qm.c, f: qm.f });
+            persist('Refeição adicionada');
+            renderDieta();
+            renderRegistros();
+          }
+          return;
+        }
+
+        if (action === 'set-frac') {
+          var part = btn.getAttribute('data-part');
+          var fVal = Number(btn.getAttribute('data-val'));
+          if (part === 'carb') state.plate.carbFrac = fVal;
+          if (part === 'prot') state.plate.protFrac = fVal;
+          if (part === 'veg') {
+            state.plate.vegFrac = fVal;
+            if (fVal > 0 && state.plate.vegType === 'sem') state.plate.vegType = 'salada';
+          }
+          persist();
+          renderDieta();
+          return;
+        }
+
+        if (action === 'add-plate') {
+          var est = getPlatePreview();
+          var cLbl = (PLATE_MACROS.carb[state.plate.carbType] || PLATE_MACROS.carb.arroz_feijao).label;
+          var pLbl = (PLATE_MACROS.prot[state.plate.protType] || PLATE_MACROS.prot.frango).label;
+          state.meals.unshift({
+            name: 'Prato: ' + cLbl + ' + ' + pLbl,
+            p: est.p,
+            c: est.c,
+            f: est.f
+          });
+          persist('Prato registrado!');
+          renderDieta();
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'del-meal') {
+          var idx = Number(btn.getAttribute('data-idx'));
+          if (!isNaN(idx)) {
+            state.meals.splice(idx, 1);
+            persist('Refeição removida');
+            renderDieta();
+            renderRegistros();
+          }
+          return;
+        }
+
+        if (action === 'save-day') {
+          var sum = getMacrosSum();
+          var doneChecks = 0;
+          for (var i = 0; i < CHECKLIST.length; i++) {
+            if (state.checks[CHECKLIST[i].id]) doneChecks++;
+          }
+          var doneEx = 0;
+          for (var k in state.exDone) {
+            if (state.exDone[k]) doneEx++;
+          }
+          state.history.unshift({
+            date: state.date,
+            water: state.water,
+            p: sum.p,
+            c: sum.c,
+            f: sum.f,
+            kcal: sum.kcal,
+            checks: doneChecks,
+            ex: doneEx,
+            note: state.note
+          });
+          persist('Dia salvo no histórico!');
+          renderRegistros();
+          return;
+        }
+
+        if (action === 'new-day') {
+          state.date = getTodayStr();
+          state.water = 0;
+          state.checks = {};
+          state.exDone = {};
+          state.meals = [];
+          state.note = '';
+          persist('Novo dia iniciado!');
+          renderAll();
+          return;
+        }
+
+        if (action === 'export-json') {
+          document.getElementById('json-box').value = JSON.stringify(state, null, 2);
+          showToast('JSON exportado');
+          return;
+        }
+
+        if (action === 'copy-json') {
+          var box = document.getElementById('json-box');
+          if (!box.value) box.value = JSON.stringify(state, null, 2);
+          box.select();
+          try {
+            document.execCommand('copy');
+            showToast('JSON copiado!');
+          } catch (err) {
+            showToast('Selecione e copie o texto');
+          }
+          return;
+        }
+
+        if (action === 'import-json') {
+          try {
+            var parsed = JSON.parse(document.getElementById('json-box').value);
+            if (parsed && typeof parsed === 'object') {
+              safeSet(STORAGE_KEY, JSON.stringify(parsed));
+              state = loadState();
+              persist('Backup restaurado!');
+              renderAll();
+            }
+          } catch (err) {
+            showToast('JSON inválido');
+          }
+          return;
+        }
+
+        if (action === 'reset-all') {
+          safeClear(STORAGE_KEY);
+          state = createDefaultState();
+          persist('App resetado!');
+          renderAll();
+          return;
+        }
+
+        if (action === 'save-evo') {
+          var ew = parseFloat(document.getElementById('evo-weight').value);
+          var eWaist = document.getElementById('evo-waist').value.trim();
+          var eArm = document.getElementById('evo-arm').value.trim();
+          var ePull = parseInt(document.getElementById('evo-pullups').value, 10);
+          var eNote = document.getElementById('evo-note').value.trim();
+
+          if (!isNaN(ew) && ew >= 40 && ew <= 220) {
+            state.weight = ew;
+            state.targets = calcTargets(state.weight, state.phase);
+          }
+
+          state.evolution.unshift({
+            date: getTodayStr(),
+            weight: state.weight,
+            waist: eWaist,
+            arm: eArm,
+            pullups: isNaN(ePull) ? 0 : ePull,
+            note: eNote
+          });
+
+          document.getElementById('evo-note').value = '';
+          persist('Evolução salva!');
+          renderAll();
+          return;
+        }
+      });
+
+      // Delegated change & input listeners
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (!el) return;
+
+        if (el.id === 'select-day-dropdown') {
+          if (WORKOUTS[el.value]) {
+            state.day = el.value;
+            persist('Treino: Dia ' + el.value.replace('day', ''));
+            renderTreino();
+          }
+        } else if (el.id === 'plate-carb-sel') {
+          state.plate.carbType = el.value;
+          persist();
+          renderDieta();
+        } else if (el.id === 'plate-prot-sel') {
+          state.plate.protType = el.value;
+          persist();
+          renderDieta();
+        } else if (el.id === 'plate-veg-sel') {
+          state.plate.vegType = el.value;
+          if (el.value === 'sem') state.plate.vegFrac = 0;
+          persist();
+          renderDieta();
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (!el) return;
+
+        var loadId = el.getAttribute('data-ex-load');
+        if (loadId) {
+          state.exLoad[loadId] = el.value;
+          persist();
+        } else if (el.id === 'rec-note-input') {
+          state.note = el.value;
+          persist();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
